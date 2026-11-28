@@ -9,6 +9,10 @@ on:
         description: "Test : afficher ce que le bot lit dans le salon (ne poste rien dans le salon bump)"
         type: boolean
         default: false
+      force:
+        description: "Test : poster le rappel maintenant, même si ce n'est pas l'heure"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -36,14 +40,14 @@ jobs:
           BUMP_QUIET_FROM: ${{ secrets.BUMP_QUIET_FROM }}
           BUMP_QUIET_TO: ${{ secrets.BUMP_QUIET_TO }}
           BUMP_DELETE_PREVIOUS: ${{ secrets.BUMP_DELETE_PREVIOUS }}
-          LOG_WEBHOOK_URL: ${{ secrets.BUMP_LOG_WEBHOOK_URL }}
+          LOG_WEBHOOK_URL: ${{ secrets.BUMP_LOG_WEBHOOK_URL || secrets.LOG_WEBHOOK_URL }}
           BUMP_LOG_EVERY_CHECK: ${{ secrets.BUMP_LOG_EVERY_CHECK }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           BUMP_CHANNEL_ID: ${{ secrets.BUMP_CHANNEL_ID }}
           DISBOARD_BOT_ID: ${{ secrets.DISBOARD_BOT_ID }}
           BUMP_AFTER_BUMP_MIN: ${{ secrets.BUMP_AFTER_BUMP_MIN }}
           BUMP_SUCCESS_TEXT: ${{ secrets.BUMP_SUCCESS_TEXT }}
-        run: python3 bump_reminder.py ${{ inputs.debug && '--debug' || '' }}
+        run: python3 bump_reminder.py ${{ inputs.debug && '--debug' || '' }} ${{ inputs.force && '--force' || '' }}
 
       - name: Sauvegarder l'état (dernier rappel, dernier bump)
         run: |
