@@ -196,6 +196,16 @@ def check_bump() -> dict:
     return {"status": "none"}
 
 
+def remaining_text(due: float) -> str:
+    """Temps restant avant la fin du délai Disboard (ex. « il reste 1 h 35 min, rappel vers 18:20 »)."""
+    left = int((due - time.time()) // 60)
+    if left <= 0:
+        return "le serveur peut être bumpé maintenant"
+    h, m = divmod(left, 60)
+    duration = f"{h} h {m:02d} min" if h else f"{m} min"
+    return f"il reste {duration} avant le prochain bump (rappel vers <t:{int(due)}:t>)"
+
+
 def debug_report() -> int:
     """Affiche ce que le bot lit dans le salon, pour vérifier que la détection est bien calibrée."""
     if not detection_enabled():
@@ -217,6 +227,7 @@ def debug_report() -> int:
     info = check_bump()
     if info["status"] == "found":
         summary = f"dernier bump détecté il y a {int((time.time() - info['ts']) // 60)} min" + (f" par {info['user']}" if info["user"] else "")
+        summary += " · " + remaining_text(info["ts"] + max(60, int(env("BUMP_AFTER_BUMP_MIN") or "120")) * 60)
     else:
         summary = "aucun bump détecté parmi les messages lus"
     print("Résultat :", summary)
@@ -289,7 +300,7 @@ def main() -> int:
             state["last_bump"] = bump_ts
             changed = True
             who = f" par {info['user']}" if info.get("user") else ""
-            log_line(f"✅ Bump détecté{who} · prochain rappel vers <t:{int(bump_ts + after_bump)}:t>")
+            log_line(f"✅ Bump détecté{who} · {remaining_text(bump_ts + after_bump)}")
 
     # 2) Quand est le prochain rappel ?
     if bump_ts and last < bump_ts + after_bump:
