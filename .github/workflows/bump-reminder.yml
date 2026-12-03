@@ -24,6 +24,7 @@ concurrency:
 jobs:
   remind:
     runs-on: ubuntu-latest
+    timeout-minutes: 5   # une exécution bloquée est coupée au bout de 5 min au lieu d'empêcher les suivantes
     steps:
       - uses: actions/checkout@v4
 
@@ -42,6 +43,8 @@ jobs:
           BUMP_DELETE_PREVIOUS: ${{ secrets.BUMP_DELETE_PREVIOUS }}
           LOG_WEBHOOK_URL: ${{ secrets.BUMP_LOG_WEBHOOK_URL || secrets.LOG_WEBHOOK_URL }}
           BUMP_LOG_EVERY_CHECK: ${{ secrets.BUMP_LOG_EVERY_CHECK }}
+          BUMP_LOG_LINK: ${{ secrets.BUMP_LOG_LINK }}
+          NOTIFY_USER_ID: ${{ secrets.NOTIFY_USER_ID }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           BUMP_CHANNEL_ID: ${{ secrets.BUMP_CHANNEL_ID }}
           DISBOARD_BOT_ID: ${{ secrets.DISBOARD_BOT_ID }}
